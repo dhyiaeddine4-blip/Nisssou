@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>nhebk nesrine</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+
+<style>
+  /* ============================================================
+     TOKENS
+     ============================================================ */
+  :root{
+    --black: #050505;
+    --pink:  #ff9fcf;
+    --rose:  #ff4d6d;
+    --gold:  #f5d76e;
+    --ease:  cubic-bezier(.22,.61,.36,1);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html, body{ height:100%; background:var(--black); }
+  body{
+    font-family:'Cormorant Garamond', serif;
+    color:#fff8fb;
+    -webkit-tap-highlight-color: transparent;
+    opacity:0;
+    transition: opacity 1.4s var(--ease);
+  }
+  body.ready{ opacity:1; }
+
+  /* fine-pointer devices get a custom cursor + no native one */
+  html.fine-pointer, html.fine-pointer body{ cursor:none; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
+  }
+
+  /* ============================================================
+     AMBIENT LAYERS — aurora glow / vignette / film grain
+     ============================================================ */
+  .aurora{
+    position:fixed; inset:0; z-index:0;
+    overflow:hidden; filter:blur(90px);
+    pointer-events:none;
+  }
+  .aurora span{ position:absolute; border-radius:50%; }
+  .aurora .b1{ width:52vw; height:52vw; top:-16vw; left:-12vw; background:var(--rose); opacity:.28; animation: driftA 24s ease-in-out infinite alternate; }
+  .aurora .b2{ width:42vw; height:42vw; top:18vh; right:-14vw; background:var(--gold); opacity:.18; animation: driftB 30s ease-in-out infinite alternate; }
+  .aurora .b3{ width:38vw; height:38vw; bottom:-12vh; left:18vw; background:var(--pink); opacity:.18; animation: driftC 26s ease-in-out infinite alternate; }
+
+  @keyframes driftA{ to{ transform:translate(6vw,8vh) scale(1.15); } }
+  @keyframes driftB{ to{ transform:translate(-8vw,6vh) scale(1.1); } }
+  @keyframes driftC{ to{ transform:translate(5vw,-7vh) scale(1.2); } }
+
+  .vignette{
+    position:fixed; inset:0; z-index:3; pointer-events:none;
+    background: radial-gradient(ellipse at 50% 45%, transparent 42%, rgba(0,0,0,.6) 100%);
+  }
+
+  .grain{
+    position:fixed; inset:-10%; width:120%; height:120%; z-index:4;
+    pointer-events:none; opacity:.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grainShift 1s steps(4) infinite;
+  }
+  @keyframes grainShift{
+    0%,100%{ transform:translate(0,0); }
+    25%{ transform:translate(-2%,-1%); }
+    50%{ transform:translate(1%,2%); }
+    75%{ transform:translate(-1%,1%); }
+  }
+
+  /* ============================================================
+     CUSTOM CURSOR (fine-pointer only)
+     ============================================================ */
+  .cursor-dot, .cursor-ring{
+    position:fixed; top:0; left:0; z-index:999; pointer-events:none;
+    border-radius:50%; transform:translate(-50%,-50%); display:none;
+    will-change:transform;
+  }
+  .cursor-dot{ width:6px; height:6px; background:var(--gold); box-shadow:0 0 8px 2px rgba(245,215,110,.85); }
+  .cursor-ring{ width:32px; height:32px; border:1px solid rgba(255,159,207,.5); }
+  html.fine-pointer .cursor-dot, html.fine-pointer .cursor-ring{ display:block; }
+
+  /* ============================================================
+     HERO
+     ============================================================ */
+  .hero{
+    position:relative; z-index:2;
+    min-height:100vh; min-height:100svh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:5vh; text-align:center; padding:6vh 6vw;
+  }
+  .eyebrow{
+    font-style:italic; font-weight:500; letter-spacing:.34em; text-transform:uppercase;
+    font-size:.7rem; color:var(--gold); opacity:.9;
+  }
+  .bud{ width:34px; height:auto; opacity:.9; }
+  .bud path{ fill:#3b7a4a; }
+  .bud .petal{ fill:var(--rose); opacity:.85; }
+  .hero-bud-wrap{ animation:breathe 5s ease-in-out infinite; }
+  @keyframes breathe{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.06); } }
+
+  .scroll-cue{
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+    font-style:italic; font-size:.85rem; letter-spacing:.04em; color:rgba(255,255,255,.5);
+  }
+  .scroll-line{
+    width:1px; height:44px; position:relative; overflow:hidden;
+    background:linear-gradient(to bottom, rgba(245,215,110,0), rgba(245,215,110,.35));
+  }
+  .scroll-line::after{
+    content:''; position:absolute; top:-44px; left:0; width:100%; height:44px;
+    background:linear-gradient(to bottom, transparent, #fff8fb, transparent);
+    animation:drip 1.8s ease-in-out infinite;
+  }
+  @keyframes drip{ to{ top:100%; } }
+
+  /* ============================================================
+     SCROLL-DRIVEN BLOOM
+     ============================================================ */
+  .bloom-wrap{ position:relative; z-index:2; height:320vh; }
+  .bloom-sticky{
+    position:sticky; top:0; height:100vh; height:100svh;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  .bloom-inner{ display:flex; flex-direction:column; align-items:center; }
+
+  #flower{ width:min(56vw, 240px); height:auto; overflow:visible; }
+
+  .stem{ fill:none; stroke:#3f7f4e; stroke-width:5; stroke-linecap:round; }
+  .leaf{ fill:#3f7f4e; opacity:0; transform-box:fill-box; transform-origin:0% 50%; transform:scale(0); }
+
+  .petal{
+    fill:var(--rose);
+    transform-box:fill-box; transform-origin:50% 100%;
+    transform:scale(0); opacity:0;
+  }
+  .petal.inner{ fill:var(--pink); }
+  .glow-core{ fill:var(--gold); opacity:0; filter:blur(7px); }
+  .stamen{ fill:#fff1c9; opacity:0; }
+
+  .stage-label{
+    margin-top:3.5vh; min-height:1.4em;
+    font-style:italic; font-size:.95rem; letter-spacing:.06em;
+    color:rgba(255,255,255,.55); transition:opacity .5s ease;
+  }
+
+  .rail{
+    position:fixed; right:5vw; top:50%; transform:translateY(-50%);
+    width:2px; height:34vh; z-index:6; border-radius:2px;
+    background:rgba(255,255,255,.12);
+  }
+  .rail-fill{
+    position:absolute; left:0; bottom:0; width:100%; height:0%;
+    border-radius:2px; background:linear-gradient(to top, var(--gold), var(--rose));
+    box-shadow:0 0 10px rgba(245,215,110,.6);
+  }
+  @media (max-width:720px){ .rail{ display:none; } }
+
+  /* ============================================================
+     MESSAGE + FLOURISH
+     ============================================================ */
+  #message-wrap{ margin-top:4.5vh; text-align:center; }
+  #message{
+    font-family:'Great Vibes', cursive;
+    font-size:clamp(2.6rem, 9vw, 4.4rem);
+    text-shadow:0 0 14px rgba(255,159,207,.6), 0 0 30px rgba(255,77,109,.4);
+  }
+  .letter{
+    display:inline-block; opacity:0;
+    transform:translateY(14px) scale(.92); filter:blur(4px);
+    animation:letterIn .9s var(--ease) forwards;
+  }
+  @keyframes letterIn{ to{ opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+
+  #message-wrap.settled #message{ animation:pulseGlow 4.5s ease-in-out infinite; }
+  @keyframes pulseGlow{
+    0%,100%{ text-shadow:0 0 14px rgba(255,159,207,.55), 0 0 28px rgba(255,77,109,.35); }
+    50%{ text-shadow:0 0 24px rgba(255,159,207,.85), 0 0 42px rgba(255,77,109,.55); }
+  }
+
+  .flourish{ width:160px; height:24px; margin-top:.6vh; overflow:visible; }
+  .flourish path{
+    fill:none; stroke:var(--gold); stroke-width:2; stroke-linecap:round;
+    filter:drop-shadow(0 0 4px rgba(245,215,110,.6));
+  }
+
+  /* ============================================================
+     CLICK / TAP SPARKLES
+     ============================================================ */
+  .spark{
+    position:fixed; z-index:30; pointer-events:none; border-radius:50%;
+    background:var(--gold); box-shadow:0 0 8px 2px rgba(245,215,110,.85);
+    transform:translate(-50%,-50%);
+  }
+
+  @media (max-width:640px){
+    .eyebrow{ font-size:.62rem; letter-spacing:.28em; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="vignette"></div>
+  <div class="grain"></div>
+  <div class="aurora"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+
+  <div class="cursor-ring"></div>
+  <div class="cursor-dot"></div>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <p class="eyebrow">for nesrine</p>
+
+    <div class="hero-bud-wrap">
+      <svg class="bud" viewBox="0 0 40 60" aria-hidden="true">
+        <path d="M20,58 C20,42 18,28 20,14"/>
+        <path class="petal" d="M20,4 C10,8 8,20 20,26 C32,20 30,8 20,4 Z"/>
+      </svg>
+    </div>
+
+    <div class="scroll-cue">
+      <span>scroll, and watch it bloom</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ============ SCROLL-DRIVEN BLOOM ============ -->
+  <section class="bloom-wrap">
+    <div class="bloom-sticky">
+      <div class="bloom-inner">
+
+        <svg id="flower" viewBox="0 0 220 320" aria-label="A rose blooming">
+          <path id="stem" class="stem" d="M110,300 C106,250 100,200 110,150"/>
+
+          <path id="leaf1" class="leaf" data-start="0.16" data-end="0.30"
+                d="M108,235 C80,231 56,217 40,198 C64,195 94,203 109,224 Z"/>
+          <path id="leaf2" class="leaf" data-start="0.24" data-end="0.38"
+                d="M109,195 C138,190 162,175 178,155 C154,152 126,159 110,181 Z"/>
+
+          <g transform="translate(110,150)">
+            <circle class="glow-core" r="34" data-start="0.82" data-end="0.97"/>
+
+            <g transform="rotate(30)"><path class="petal inner" data-start="0.44" data-end="0.60" d="M0,5 C-13,-8 -15,-30 0,-46 C15,-30 13,-8 0,5 Z"/></g>
+            <g transform="rotate(120)"><path class="petal inner" data-start="0.46" data-end="0.62" d="M0,5 C-13,-8 -15,-30 0,-46 C15,-30 13,-8 0,5 Z"/></g>
+            <g transform="rotate(210)"><path class="petal inner" data-start="0.48" data-end="0.64" d="M0,5 C-13,-8 -15,-30 0,-46 C15,-30 13,-8 0,5 Z"/></g>
+            <g transform="rotate(300)"><path class="petal inner" data-start="0.50" data-end="0.66" d="M0,5 C-13,-8 -15,-30 0,-46 C15,-30 13,-8 0,5 Z"/></g>
+
+            <g transform="rotate(0)"><path class="petal" data-start="0.56" data-end="0.78" d="M0,10 C-20,-9 -24,-40 0,-64 C24,-40 20,-9 0,10 Z"/></g>
+            <g transform="rotate(60)"><path class="petal" data-start="0.58" data-end="0.80" d="M0,10 C-20,-9 -24,-40 0,-64 C24,-40 20,-9 0,10 Z"/></g>
+            <g transform="rotate(120)"><path class="petal" data-start="0.60" data-end="0.82" d="M0,10 C-20,-9 -24,-40 0,-64 C24,-40 20,-9 0,10 Z"/></g>
+            <g transform="rotate(180)"><path class="petal" data-start="0.62" data-end="0.84" d="M0,10 C-20,-9 -24,-40 0,-64 C24,-40 20,-9 0,10 Z"/></g>
+            <g transform="rotate(240)"><path class="petal" data-start="0.64" data-end="0.86" d="M0,10 C-20,-9 -24,-40 0,-64 C24,-40 20,-9 0,10 Z"/></g>
+            <g transform="rotate(300)"><path class="petal" data-start="0.66" data-end="0.88" d="M0,10 C-20,-9 -24,-40 0,-64 C24,-40 20,-9 0,10 Z"/></g>
+
+            <circle class="stamen" r="4" data-start="0.75" data-end="0.90"/>
+          </g>
+        </svg>
+
+        <p class="stage-label" id="stage-label"></p>
+
+        <div id="message-wrap">
+          <p id="message"></p>
+          <svg class="flourish" id="flourish" viewBox="0 0 160 24" aria-hidden="true">
+            <path d="M4,12 C40,2 60,22 80,12 C100,2 120,22 156,10"/>
+          </svg>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="rail"><div class="rail-fill" id="rail-fill"></div></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------- utilities ---------- */
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const smooth = (x) => x * x * (3 - 2 * x); // smoothstep easing
+  const bandProgress = (p, start, end) => smooth(clamp((p - start) / (end - start), 0, 1));
+
+  /* ---------- initial fade-in from black ---------- */
+  requestAnimationFrame(() => document.body.classList.add("ready"));
+
+  /* ---------- custom cursor (desktop only) ---------- */
+  const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (isFinePointer) document.documentElement.classList.add("fine-pointer");
+
+  const cursorDot = document.querySelector(".cursor-dot");
+  const cursorRing = document.querySelector(".cursor-ring");
+  let mouseX = innerWidth / 2, mouseY = innerHeight / 2;
+  let ringX = mouseX, ringY = mouseY;
+
+  if (isFinePointer) {
+    window.addEventListener("mousemove", (e) => {
+      mouseX = e.clientX; mouseY = e.clientY;
+      cursorDot.style.transform = `translate(${mouseX}px, ${mouseY}px) translate(-50%,-50%)`;
+    }, { passive: true });
+  }
+
+  /* ---------- gold spark burst on click / tap ---------- */
+  function spawnSparks(x, y, count = 5) {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.6;
+      const dist = 14 + Math.random() * 26;
+      const size = 3 + Math.random() * 3;
+      const s = document.createElement("div");
+      s.className = "spark";
+      s.style.left = x + "px";
+      s.style.top = y + "px";
+      s.style.width = size + "px";
+      s.style.height = size + "px";
+      document.body.appendChild(s);
+      const dx = Math.cos(a) * dist, dy = Math.sin(a) * dist - 10;
+      const anim = s.animate(
+        [
+          { transform: "translate(-50%,-50%) scale(.3)", opacity: 0 },
+          { transform: `translate(${dx * 0.5}px, ${dy * 0.5}px) translate(-50%,-50%) scale(1.1)`, opacity: 1, offset: 0.4 },
+          { transform: `translate(${dx}px, ${dy}px) translate(-50%,-50%) scale(.4)`, opacity: 0 },
+        ],
+        { duration: 750, easing: "ease-out" }
+      );
+      anim.onfinish = () => s.remove();
+    }
+  }
+  window.addEventListener("pointerdown", (e) => spawnSparks(e.clientX, e.clientY), { passive: true });
+
+  /* ---------- elements driven by scroll progress ---------- */
+  const bloomWrap = document.querySelector(".bloom-wrap");
+  const stem = document.getElementById("stem");
+  const railFill = document.getElementById("rail-fill");
+  const stageLabel = document.getElementById("stage-label");
+  const messageWrap = document.getElementById("message-wrap");
+  const messageEl = document.getElementById("message");
+  const flourish = document.getElementById("flourish").querySelector("path");
+
+  const leaves = Array.from(document.querySelectorAll(".leaf"));
+  const petals = Array.from(document.querySelectorAll(".petal"));
+  const glowCore = document.querySelector(".glow-core");
+  const stamen = document.querySelector(".stamen");
+
+  const stemLen = stem.getTotalLength();
+  stem.style.strokeDasharray = String(stemLen);
+
+  const flourishLen = flourish.getTotalLength();
+  flourish.style.strokeDasharray = String(flourishLen);
+  flourish.style.strokeDashoffset = String(flourishLen);
+  flourish.style.transition = "stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1)";
+
+  const STAGES = [
+    { max: 0.16, text: "a quiet beginning" },
+    { max: 0.46, text: "it reaches upward" },
+    { max: 0.76, text: "it opens, slowly" },
+    { max: 0.92, text: "almost there" },
+    { max: 1.01, text: "" },
+  ];
+  let lastStageText = null;
+  let revealed = false;
+
+  function renderLetters(text) {
+    messageEl.innerHTML = "";
+    const chars = text.match(/\u2764\uFE0F|[\s\S]/gu) || [...text];
+    chars.forEach((ch, i) => {
+      const span = document.createElement("span");
+      span.className = "letter";
+      span.textContent = ch === " " ? "\u00A0" : ch;
+      span.style.animationDelay = `${i * 55}ms`;
+      messageEl.appendChild(span);
+    });
+    const total = chars.length * 55 + 900;
+    setTimeout(() => {
+      flourish.style.strokeDashoffset = "0";
+      messageWrap.classList.add("settled");
+    }, total);
+  }
+
+  function update() {
+    const rect = bloomWrap.getBoundingClientRect();
+    const scrollable = rect.height - window.innerHeight;
+    const p = clamp(-rect.top / (scrollable || 1), 0, 1);
+
+    // stem draws in
+    stem.style.strokeDashoffset = String(stemLen * (1 - bandProgress(p, 0, 0.28)));
+
+    // leaves unfurl
+    leaves.forEach((leaf) => {
+      const s = bandProgress(p, parseFloat(leaf.dataset.start), parseFloat(leaf.dataset.end));
+      leaf.style.opacity = s;
+      leaf.style.transform = `scale(${s})`;
+    });
+
+    // petals open one after another
+    petals.forEach((petal) => {
+      const s = bandProgress(p, parseFloat(petal.dataset.start), parseFloat(petal.dataset.end));
+      petal.style.opacity = s;
+      petal.style.transform = `scale(${s})`;
+    });
+
+    // heart of the rose
+    const coreS = bandProgress(p, parseFloat(glowCore.dataset.start), parseFloat(glowCore.dataset.end));
+    glowCore.style.opacity = coreS * 0.55;
+    const stamenS = bandProgress(p, parseFloat(stamen.dataset.start), parseFloat(stamen.dataset.end));
+    stamen.style.opacity = stamenS;
+
+    // progress rail
+    railFill.style.height = `${p * 100}%`;
+
+    // narrative stage label
+    if (p < 0.92) {
+      const stage = STAGES.find((st) => p <= st.max);
+      if (stage.text !== lastStageText) {
+        stageLabel.style.opacity = "0";
+        setTimeout(() => {
+          stageLabel.textContent = stage.text;
+          stageLabel.style.opacity = "1";
+        }, 180);
+        lastStageText = stage.text;
+      }
+    } else if (stageLabel.textContent !== "") {
+      stageLabel.style.opacity = "0";
+      stageLabel.textContent = "";
+      lastStageText = "";
+    }
+
+    // the reveal — scrubbable: crosses forward to show, crosses back to reset
+    if (p >= 0.94 && !revealed) {
+      revealed = true;
+      renderLetters("nhebk nesrine");
+    } else if (p < 0.35 && revealed) {
+      revealed = false;
+      messageEl.innerHTML = "";
+      messageWrap.classList.remove("settled");
+      flourish.style.strokeDashoffset = String(flourishLen);
+    }
+
+    if (isFinePointer) {
+      ringX += (mouseX - ringX) * 0.15;
+      ringY += (mouseY - ringY) * 0.15;
+      cursorRing.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%,-50%)`;
+    }
+
+    requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+})();
+</script>
+</body>
+</html>
